@@ -1,42 +1,32 @@
 import syllabusJson from "../../docs/LPIC1_SYLLABUS.json";
-
-type SyllabusObjective = {
-  id: string;
-  titleFa: string;
-  titleEn: string;
-  weight: number;
-};
-
-type SyllabusTopic = {
-  id: string;
-  titleFa: string;
-  titleEn: string;
-  objectives: SyllabusObjective[];
-};
-
-type SyllabusExam = {
-  id: string;
-  titleFa: string;
-  titleEn: string;
-  topics: SyllabusTopic[];
-};
-
-type Syllabus = {
-  certification: string;
-  version: string;
-  exams: SyllabusExam[];
-};
-
-export type ObjectiveCounts = {
-  exam101: number;
-  exam102: number;
-  total: number;
-};
+import { flattenObjectives } from "@/lib/curriculum";
+import type {
+  ObjectiveCounts,
+  ObjectiveEntry,
+  Syllabus,
+  SyllabusExam,
+} from "@/types/curriculum";
 
 const syllabus = syllabusJson as Syllabus;
 
+export function getSyllabus(): Syllabus {
+  return syllabus;
+}
+
+export function getExamById(id: string): SyllabusExam | undefined {
+  return syllabus.exams.find((exam) => exam.id === id);
+}
+
+export function getAllObjectives(): ObjectiveEntry[] {
+  return flattenObjectives(syllabus);
+}
+
+export function getObjectiveById(id: string): ObjectiveEntry | undefined {
+  return getAllObjectives().find((objective) => objective.id === id);
+}
+
 function countExamObjectives(examId: string) {
-  const exam = syllabus.exams.find((item) => item.id === examId);
+  const exam = getExamById(examId);
 
   if (!exam) {
     throw new Error(`Exam not found in syllabus: ${examId}`);

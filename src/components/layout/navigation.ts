@@ -10,6 +10,10 @@ import {
 
 export type AppTabId = "path" | "exam101" | "exam102" | "flashcards" | "interview" | "lab";
 
+export function isLearningPathTab(tab: AppTabId): tab is "path" | "exam101" | "exam102" {
+  return tab === "path" || tab === "exam101" || tab === "exam102";
+}
+
 export type NavigationTab = {
   id: AppTabId;
   label: string;

@@ -2,18 +2,20 @@
 
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useState } from "react";
+import { ExamSegmentedControl } from "@/components/layout/ExamSegmentedControl";
 import { FloatingBubbleHeader } from "@/components/layout/FloatingBubbleHeader";
 import { MobileGlassDock } from "@/components/layout/MobileGlassDock";
-import { navigationTabs, type AppTabId } from "@/components/layout/navigation";
+import { isLearningPathTab, navigationTabs, type AppTabId } from "@/components/layout/navigation";
 import { TabPanelContent } from "@/components/layout/TabPanelContent";
 import { TelegramFolderTabs } from "@/components/layout/TelegramFolderTabs";
-import type { ObjectiveCounts } from "@/lib/syllabus";
+import type { ObjectiveCounts, Syllabus } from "@/types/curriculum";
 
 type AppShellProps = {
   counts: ObjectiveCounts;
+  syllabus: Syllabus;
 };
 
-export function AppShell({ counts }: AppShellProps) {
+export function AppShell({ counts, syllabus }: AppShellProps) {
   const [activeTab, setActiveTab] = useState<AppTabId>("path");
   const activeNavigationTab =
     navigationTabs.find((tab) => tab.id === activeTab) ?? navigationTabs[0];
@@ -24,7 +26,13 @@ export function AppShell({ counts }: AppShellProps) {
         <FloatingBubbleHeader title={activeNavigationTab.label} />
 
         <main className="mx-auto w-full max-w-5xl px-4 pb-40 pt-9 sm:px-6 md:pb-16">
-          <TelegramFolderTabs activeTab={activeTab} counts={counts} onTabChange={setActiveTab} />
+          <div className="hidden md:block">
+            <TelegramFolderTabs activeTab={activeTab} counts={counts} onTabChange={setActiveTab} />
+          </div>
+
+          {isLearningPathTab(activeTab) ? (
+            <ExamSegmentedControl activeTab={activeTab} counts={counts} onTabChange={setActiveTab} />
+          ) : null}
 
           <div className="mt-6">
             <AnimatePresence mode="wait" initial={false}>
@@ -35,7 +43,7 @@ export function AppShell({ counts }: AppShellProps) {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
               >
-                <TabPanelContent activeTab={activeTab} />
+                <TabPanelContent activeTab={activeTab} syllabus={syllabus} />
               </motion.div>
             </AnimatePresence>
           </div>

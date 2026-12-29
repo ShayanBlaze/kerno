@@ -10,7 +10,7 @@ import {
 } from "@/components/layout/navigation";
 import { cn } from "@/lib/cn";
 import { toPersianNumber } from "@/lib/format";
-import type { ObjectiveCounts } from "@/lib/syllabus";
+import type { ObjectiveCounts } from "@/types/curriculum";
 
 type TelegramFolderTabsProps = {
   activeTab: AppTabId;
@@ -111,7 +111,7 @@ export function TelegramFolderTabs({ activeTab, counts, onTabChange }: TelegramF
               tabIndex={isActive ? 0 : -1}
               onClick={() => onTabChange(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
-              className="relative shrink-0 cursor-pointer rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="relative shrink-0 cursor-pointer rounded-full px-2.5 py-2 text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:px-3 lg:text-sm"
             >
               {isActive ? (
                 <motion.span
@@ -128,7 +128,7 @@ export function TelegramFolderTabs({ activeTab, counts, onTabChange }: TelegramF
               >
                 <Icon
                   aria-hidden="true"
-                  className={cn("size-4", isActive ? "text-accent" : "text-secondary-ink")}
+                  className={cn("hidden size-4 lg:block", isActive ? "text-accent" : "text-secondary-ink")}
                 />
                 <span>{tab.label}</span>
                 {badgeCount !== undefined ? (

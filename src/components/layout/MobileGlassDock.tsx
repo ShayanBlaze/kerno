@@ -1,6 +1,6 @@
 "use client";
 
-import { navigationTabs, type AppTabId } from "@/components/layout/navigation";
+import { isLearningPathTab, navigationTabs, type AppTabId } from "@/components/layout/navigation";
 import { cn } from "@/lib/cn";
 
 type MobileGlassDockProps = {
@@ -9,8 +9,7 @@ type MobileGlassDockProps = {
 };
 
 export function MobileGlassDock({ activeTab, onTabChange }: MobileGlassDockProps) {
-  const activeDockTab =
-    activeTab === "exam101" || activeTab === "exam102" ? "path" : activeTab;
+  const activeDockTab = isLearningPathTab(activeTab) ? "path" : activeTab;
   const dockTabs = navigationTabs.filter((tab) => tab.mobileLabel !== undefined);
 
   return (

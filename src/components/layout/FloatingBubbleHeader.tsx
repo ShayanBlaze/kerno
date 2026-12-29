@@ -12,7 +12,7 @@ type FloatingBubbleHeaderProps = {
 
 export function FloatingBubbleHeader({ title, onBack }: FloatingBubbleHeaderProps) {
   return (
-    <header className="pointer-events-none sticky top-3.5 z-40 w-full px-3 sm:px-5">
+    <header className="pointer-events-none sticky top-3.5 z-40 w-full px-2 sm:px-5">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
         <div className="liquid-glass pointer-events-auto flex min-w-0 items-center gap-2 rounded-full px-2 py-1.5">
           {onBack ? (
@@ -26,13 +26,13 @@ export function FloatingBubbleHeader({ title, onBack }: FloatingBubbleHeaderProp
             </button>
           ) : null}
           <KernoLogo className="size-6 shrink-0" />
-          <h1 className="min-w-0 truncate text-sm font-extrabold text-primary-ink sm:text-base">
+          <h1 className="min-w-0 truncate text-[13px] font-extrabold text-primary-ink sm:text-base">
             {title}
           </h1>
         </div>
 
         <div className="pointer-events-auto flex shrink-0 items-center gap-2">
-          <div className="liquid-glass flex items-center gap-2 rounded-full px-2.5 py-2 text-[11px] font-bold sm:gap-3 sm:px-3 sm:text-xs">
+          <div className="liquid-glass flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[11px] font-bold sm:gap-3 sm:px-3 sm:py-2 sm:text-xs">
             <span className="flex items-center gap-1 whitespace-nowrap text-primary-ink">
               <Flame aria-hidden="true" className="size-3.5 text-streak-amber" />
               <span>{toPersianNumber(0)} روز</span>
