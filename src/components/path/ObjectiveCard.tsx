@@ -25,7 +25,11 @@ export function ObjectiveCard({ objective, status }: ObjectiveCardProps) {
       transition={cardSpring}
       className={cn(
         "block rounded-2xl border bg-surface p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
-        status === "current" ? "border-accent bg-accent-soft/35" : "border-subtle-border",
+        status === "current"
+          ? "border-accent bg-accent-soft/35"
+          : status === "upcoming"
+            ? "border-subtle-border hover:border-strong-border"
+            : "border-subtle-border",
       )}
     >
       <div className="flex items-start justify-between gap-3">

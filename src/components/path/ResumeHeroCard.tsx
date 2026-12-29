@@ -6,9 +6,11 @@ import type { ObjectiveEntry } from "@/types/curriculum";
 
 type ResumeHeroCardProps = {
   objective: ObjectiveEntry;
+  exam101Readiness: number;
+  exam102Readiness: number;
 };
 
-export function ResumeHeroCard({ objective }: ResumeHeroCardProps) {
+export function ResumeHeroCard({ objective, exam101Readiness, exam102Readiness }: ResumeHeroCardProps) {
   return (
     <GlassCard className="p-5 sm:p-6">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
@@ -28,8 +30,8 @@ export function ResumeHeroCard({ objective }: ResumeHeroCardProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-4">
-          <ProgressRing label="آزمون ۱۰۱" value={0} />
-          <ProgressRing label="آزمون ۱۰۲" value={0} />
+          <ProgressRing label="آزمون ۱۰۱" value={exam101Readiness} />
+          <ProgressRing label="آزمون ۱۰۲" value={exam102Readiness} />
         </div>
       </div>
     </GlassCard>

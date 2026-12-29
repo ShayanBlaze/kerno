@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { JetBrains_Mono, Vazirmatn } from "next/font/google";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { AppProviders } from "@/components/providers/AppProviders";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full">
-        <ThemeProvider>{children}</ThemeProvider>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

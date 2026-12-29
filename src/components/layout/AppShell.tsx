@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { ExamSegmentedControl } from "@/components/layout/ExamSegmentedControl";
 import { FloatingBubbleHeader } from "@/components/layout/FloatingBubbleHeader";
@@ -21,8 +21,7 @@ export function AppShell({ counts, syllabus }: AppShellProps) {
     navigationTabs.find((tab) => tab.id === activeTab) ?? navigationTabs[0];
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-canvas text-primary-ink">
+    <div className="min-h-screen bg-canvas text-primary-ink">
         <FloatingBubbleHeader title={activeNavigationTab.label} />
 
         <main className="mx-auto w-full max-w-5xl px-4 pb-40 pt-9 sm:px-6 md:pb-16">
@@ -50,7 +49,6 @@ export function AppShell({ counts, syllabus }: AppShellProps) {
         </main>
 
         <MobileGlassDock activeTab={activeTab} onTabChange={setActiveTab} />
-      </div>
-    </MotionConfig>
+    </div>
   );
 }

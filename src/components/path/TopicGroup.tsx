@@ -2,7 +2,8 @@ import { ObjectiveCard } from "@/components/path/ObjectiveCard";
 import { TopicIcon } from "@/components/path/TopicIcon";
 import { CodePill } from "@/components/ui/CodePill";
 import { toPersianNumber } from "@/lib/format";
-import { getObjectiveStatus } from "@/lib/progress";
+import { getObjectiveStatusFromProgress } from "@/lib/progress";
+import { useProgress } from "@/lib/progress-store";
 import type { SyllabusTopic } from "@/types/curriculum";
 
 type TopicGroupProps = {
@@ -10,6 +11,8 @@ type TopicGroupProps = {
 };
 
 export function TopicGroup({ topic }: TopicGroupProps) {
+  const { state } = useProgress();
+
   return (
     <section>
       <div className="flex flex-wrap items-center gap-2">
@@ -26,7 +29,7 @@ export function TopicGroup({ topic }: TopicGroupProps) {
           <ObjectiveCard
             key={objective.id}
             objective={objective}
-            status={getObjectiveStatus(objective.id)}
+            status={getObjectiveStatusFromProgress(state, objective.id)}
           />
         ))}
       </div>

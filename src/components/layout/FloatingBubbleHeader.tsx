@@ -4,6 +4,8 @@ import { ArrowRight, Flame, Zap } from "lucide-react";
 import { KernoLogo } from "@/components/ui/KernoLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { toPersianNumber } from "@/lib/format";
+import { getDisplayStreak } from "@/lib/progress";
+import { useProgress } from "@/lib/progress-store";
 
 type FloatingBubbleHeaderProps = {
   title: string;
@@ -11,6 +13,9 @@ type FloatingBubbleHeaderProps = {
 };
 
 export function FloatingBubbleHeader({ title, onBack }: FloatingBubbleHeaderProps) {
+  const { state } = useProgress();
+  const displayedStreak = getDisplayStreak(state);
+
   return (
     <header className="pointer-events-none sticky top-3.5 z-40 w-full px-2 sm:px-5">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
@@ -35,13 +40,13 @@ export function FloatingBubbleHeader({ title, onBack }: FloatingBubbleHeaderProp
           <div className="liquid-glass flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[11px] font-bold sm:gap-3 sm:px-3 sm:py-2 sm:text-xs">
             <span className="flex items-center gap-1 whitespace-nowrap text-primary-ink">
               <Flame aria-hidden="true" className="size-3.5 text-streak-amber" />
-              <span>{toPersianNumber(0)} روز</span>
+              <span>{toPersianNumber(displayedStreak)} روز</span>
             </span>
             <span className="h-3 w-px bg-strong-border" aria-hidden="true" />
             <span className="flex items-center gap-1 whitespace-nowrap text-primary-ink">
               <Zap aria-hidden="true" className="size-3.5 text-xp-green" />
               <span>
-                {toPersianNumber(0)} <span dir="ltr">XP</span>
+                {toPersianNumber(state.xp)} <span dir="ltr">XP</span>
               </span>
             </span>
           </div>
