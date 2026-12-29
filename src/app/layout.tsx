@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { JetBrains_Mono, Vazirmatn } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
@@ -19,6 +19,10 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "کرنو | آموزش تعاملی لینوکس",
   description: "کرنو، مسیر تعاملی و خودکفای یادگیری مهارت‌های لینوکس و آمادگی برای آزمون LPIC-1 است.",
+};
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
 };
 
 const themeScript = `(function(){try{if(window.localStorage.getItem("kerno-theme")==="dark"){document.documentElement.classList.add("dark")}}catch(error){}})();`;
