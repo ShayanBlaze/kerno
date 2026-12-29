@@ -1,0 +1,132 @@
+{
+  "certification": "LPIC-1",
+  "version": "5.0",
+  "exams": [
+    {
+      "id": "101-500",
+      "titleFa": "آزمون ۱۰۱ — معماری، نصب، دستورات و فایل‌سیستم",
+      "titleEn": "Exam 101-500",
+      "topics": [
+        {
+          "id": "101",
+          "titleFa": "معماری سیستم",
+          "titleEn": "System Architecture",
+          "objectives": [
+            { "id": "101.1", "titleFa": "شناسایی و پیکربندی سخت‌افزار", "titleEn": "Determine and configure hardware settings", "weight": 2 },
+            { "id": "101.2", "titleFa": "فرآیند بوت سیستم", "titleEn": "Boot the system", "weight": 3 },
+            { "id": "101.3", "titleFa": "تغییر Runlevel / Boot Target و خاموش کردن سیستم", "titleEn": "Change runlevels / boot targets and shutdown or reboot system", "weight": 3 }
+          ]
+        },
+        {
+          "id": "102",
+          "titleFa": "نصب لینوکس و مدیریت بسته‌ها",
+          "titleEn": "Linux Installation and Package Management",
+          "objectives": [
+            { "id": "102.1", "titleFa": "طراحی پارتیشن‌بندی هارد دیسک", "titleEn": "Design hard disk layout", "weight": 2 },
+            { "id": "102.2", "titleFa": "نصب و تنظیم Boot Manager (GRUB)", "titleEn": "Install a boot manager", "weight": 2 },
+            { "id": "102.3", "titleFa": "مدیریت کتابخانه‌های اشتراکی", "titleEn": "Manage shared libraries", "weight": 1 },
+            { "id": "102.4", "titleFa": "مدیریت بسته‌ها در دبیان (dpkg و apt)", "titleEn": "Use Debian package management", "weight": 3 },
+            { "id": "102.5", "titleFa": "مدیریت بسته‌ها در RPM و YUM/DNF", "titleEn": "Use RPM and YUM package management", "weight": 3 },
+            { "id": "102.6", "titleFa": "لینوکس به عنوان ماشین مجازی مهمان", "titleEn": "Linux as a virtualization guest", "weight": 1 }
+          ]
+        },
+        {
+          "id": "103",
+          "titleFa": "دستورات GNU و Unix",
+          "titleEn": "GNU and Unix Commands",
+          "objectives": [
+            { "id": "103.1", "titleFa": "کار با خط فرمان و محیط Shell", "titleEn": "Work on the command line", "weight": 4 },
+            { "id": "103.2", "titleFa": "پردازش جریان‌های متنی با فیلترها", "titleEn": "Process text streams using filters", "weight": 2 },
+            { "id": "103.3", "titleFa": "مدیریت پایه‌ای فایل‌ها و دایرکتوری‌ها", "titleEn": "Perform basic file management", "weight": 4 },
+            { "id": "103.4", "titleFa": "جریان‌ها، پایپ‌ها و ریدایرکت‌ها", "titleEn": "Use streams, pipes and redirects", "weight": 4 },
+            { "id": "103.5", "titleFa": "ایجاد، مانیتورینگ و خاتمه دادن به پراسس‌ها", "titleEn": "Create, monitor and kill processes", "weight": 4 },
+            { "id": "103.6", "titleFa": "تغییر اولویت اجرای پراسس‌ها (nice/renice)", "titleEn": "Modify process execution priorities", "weight": 2 },
+            { "id": "103.7", "titleFa": "جستجو در فایل‌های متنی با Regex", "titleEn": "Search text files using regular expressions", "weight": 3 },
+            { "id": "103.8", "titleFa": "ویرایش پایه‌ای فایل‌ها با vi/vim", "titleEn": "Basic file editing", "weight": 3 }
+          ]
+        },
+        {
+          "id": "104",
+          "titleFa": "دیوایس‌ها، فایل‌سیستم‌ها و استاندارد FHS",
+          "titleEn": "Devices, Linux Filesystems, Filesystem Hierarchy Standard",
+          "objectives": [
+            { "id": "104.1", "titleFa": "ساخت پارتیشن‌ها و فایل‌سیستم‌ها", "titleEn": "Create partitions and filesystems", "weight": 2 },
+            { "id": "104.2", "titleFa": "حفظ سلامت و یکپارچگی فایل‌سیستم‌ها", "titleEn": "Maintain the integrity of filesystems", "weight": 2 },
+            { "id": "104.3", "titleFa": "کنترل Mount و Unmount فایل‌سیستم‌ها", "titleEn": "Control mounting and unmounting of filesystems", "weight": 3 },
+            { "id": "104.5", "titleFa": "مدیریت دسترسی‌ها و مالکیت فایل‌ها", "titleEn": "Manage file permissions and ownership", "weight": 3 },
+            { "id": "104.6", "titleFa": "ایجاد و مدیریت Hard Link و Symbolic Link", "titleEn": "Create and change hard and symbolic links", "weight": 2 },
+            { "id": "104.7", "titleFa": "یافتن فایل‌های سیستمی و استاندارد FHS", "titleEn": "Find system files and place files in the correct location", "weight": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "102-500",
+      "titleFa": "آزمون ۱۰۲ — اسکریپت‌نویسی، سرویس‌ها، شبکه و امنیت",
+      "titleEn": "Exam 102-500",
+      "topics": [
+        {
+          "id": "105",
+          "titleFa": "شل‌ها و اسکریپت‌نویسی (Bash)",
+          "titleEn": "Shells and Shell Scripting",
+          "objectives": [
+            { "id": "105.1", "titleFa": "شخصی‌سازی و استفاده از محیط Shell", "titleEn": "Customize and use the shell environment", "weight": 4 },
+            { "id": "105.2", "titleFa": "نوشتن و شخصی‌سازی اسکریپت‌های ساده", "titleEn": "Customize or write simple scripts", "weight": 4 }
+          ]
+        },
+        {
+          "id": "106",
+          "titleFa": "رابط‌های گرافیکی و دسکتاپ",
+          "titleEn": "User Interfaces and Desktops",
+          "objectives": [
+            { "id": "106.1", "titleFa": "نصب و پیکربندی X11", "titleEn": "Install and configure X11", "weight": 2 },
+            { "id": "106.2", "titleFa": "محیط‌های دسکتاپ گرافیکی و Wayland", "titleEn": "Graphical Desktops", "weight": 1 },
+            { "id": "106.3", "titleFa": "ابزارهای دسترس‌پذیری (Accessibility)", "titleEn": "Accessibility", "weight": 1 }
+          ]
+        },
+        {
+          "id": "107",
+          "titleFa": "وظایف مدیریتی سیستم",
+          "titleEn": "Administrative Tasks",
+          "objectives": [
+            { "id": "107.1", "titleFa": "مدیریت کاربران، گروه‌ها و فایل‌های مرتبط", "titleEn": "Manage user and group accounts and related system files", "weight": 5 },
+            { "id": "107.2", "titleFa": "خودکارسازی وظایف با Cron، At و Systemd Timers", "titleEn": "Automate system administration tasks by scheduling jobs", "weight": 4 },
+            { "id": "107.3", "titleFa": "بومی‌سازی، Locale و Timezone", "titleEn": "Localisation and internationalisation", "weight": 3 }
+          ]
+        },
+        {
+          "id": "108",
+          "titleFa": "سرویس‌های حیاتی سیستم",
+          "titleEn": "Essential System Services",
+          "objectives": [
+            { "id": "108.1", "titleFa": "نگهداری و همگام‌سازی زمان سیستم (NTP/Chrony)", "titleEn": "Maintain system time", "weight": 3 },
+            { "id": "108.2", "titleFa": "لاگ‌گیری سیستمی (rsyslog و journald)", "titleEn": "System logging", "weight": 4 },
+            { "id": "108.3", "titleFa": "مبانی سرویس ارسال ایمیل (MTA)", "titleEn": "Mail Transfer Agent (MTA) basics", "weight": 3 },
+            { "id": "108.4", "titleFa": "مدیریت چاپگرها و سرویس CUPS", "titleEn": "Manage printers and printing", "weight": 2 }
+          ]
+        },
+        {
+          "id": "109",
+          "titleFa": "مبانی شبکه در لینوکس",
+          "titleEn": "Networking Fundamentals",
+          "objectives": [
+            { "id": "109.1", "titleFa": "مبانی پروتکل‌های اینترنت (IPv4/IPv6، TCP/UDP)", "titleEn": "Fundamentals of internet protocols", "weight": 4 },
+            { "id": "109.2", "titleFa": "پیکربندی ماندگار شبکه", "titleEn": "Persistent network configuration", "weight": 4 },
+            { "id": "109.3", "titleFa": "عیب‌یابی پایه‌ای شبکه", "titleEn": "Basic network troubleshooting", "weight": 4 },
+            { "id": "109.4", "titleFa": "پیکربندی DNS سمت کلاینت", "titleEn": "Configure client side DNS", "weight": 2 }
+          ]
+        },
+        {
+          "id": "110",
+          "titleFa": "امنیت سیستم لینوکس",
+          "titleEn": "Security",
+          "objectives": [
+            { "id": "110.1", "titleFa": "وظایف مدیریتی امنیت و بررسی پورت‌ها/SUID", "titleEn": "Perform security administration tasks", "weight": 3 },
+            { "id": "110.2", "titleFa": "تنظیم امنیت میزبان (TCP Wrappers و محدودیت‌ها)", "titleEn": "Setup host security", "weight": 3 },
+            { "id": "110.3", "titleFa": "امن‌سازی داده با رمزنگاری (SSH و GPG)", "titleEn": "Securing data with encryption", "weight": 4 }
+          ]
+        }
+      ]
+    }
+  ]
+}
