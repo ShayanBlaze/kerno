@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -32,12 +33,14 @@ export default function AuthPage() {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const switchMode = (nextMode: Mode) => {
     setMode(nextMode);
+    setShowPassword(false);
     setError(null);
     setNotice(null);
   };
@@ -66,12 +69,14 @@ export default function AuthPage() {
           return;
         }
         if (result.needsConfirmation) {
+          setShowPassword(false);
           setNotice("حساب ساخته شد؛ برای فعال‌سازی، ایمیل تأیید را بررسی کنید.");
           return;
         }
       }
 
       setPassword("");
+      setShowPassword(false);
       router.push("/");
     } finally {
       setSubmitting(false);
@@ -166,17 +171,32 @@ export default function AuthPage() {
             <label htmlFor="auth-password" className="block text-xs font-bold text-secondary-ink">
               رمز عبور
             </label>
-            <input
-              id="auth-password"
-              type="password"
-              dir="ltr"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              minLength={6}
-              required
-              className={cn(inputClasses, "text-left font-mono")}
-            />
+            <div className="relative">
+              <input
+                id="auth-password"
+                type={showPassword ? "text" : "password"}
+                dir="ltr"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                minLength={6}
+                required
+                className={cn(inputClasses, "pr-11 text-left font-mono")}
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "مخفی کردن رمز عبور" : "نمایش رمز عبور"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((current) => !current)}
+                className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-secondary-ink transition-colors hover:text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {showPassword ? (
+                  <EyeOff aria-hidden="true" className="size-4" />
+                ) : (
+                  <Eye aria-hidden="true" className="size-4" />
+                )}
+              </button>
+            </div>
           </div>
 
           {error ? (

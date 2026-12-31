@@ -31,7 +31,7 @@ export function FloatingBubbleHeader({ title, onBack }: FloatingBubbleHeaderProp
               <ArrowRight aria-hidden="true" className="size-4" />
             </button>
           ) : null}
-          <KernoLogo className="size-6 shrink-0" />
+          <KernoLogo className="size-6 shrink-0 max-[380px]:hidden" />
           <h1 className="min-w-0 truncate text-[13px] font-extrabold text-primary-ink sm:text-base">
             {title}
           </h1>
@@ -41,7 +41,9 @@ export function FloatingBubbleHeader({ title, onBack }: FloatingBubbleHeaderProp
           <div className="liquid-glass flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[11px] font-bold sm:gap-3 sm:px-3 sm:py-2 sm:text-xs">
             <span className="flex items-center gap-1 whitespace-nowrap text-primary-ink">
               <Flame aria-hidden="true" className="size-3.5 text-streak-amber" />
-              <span>{toPersianNumber(displayedStreak)} روز</span>
+              <span>
+                {toPersianNumber(displayedStreak)} <span className="hidden min-[380px]:inline">روز</span>
+              </span>
             </span>
             <span className="h-3 w-px bg-strong-border" aria-hidden="true" />
             <span className="flex items-center gap-1 whitespace-nowrap text-primary-ink">

@@ -66,7 +66,7 @@ export function AccountPill() {
         className="liquid-glass flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-bold text-primary-ink transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <UserRound aria-hidden="true" className="size-4" />
-        <span>ورود</span>
+        <span className="sr-only min-[380px]:not-sr-only">ورود</span>
       </Link>
     );
   }
