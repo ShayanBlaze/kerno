@@ -3,10 +3,12 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useAuth } from "@/lib/auth-store";
 import {
   completeChapterProgress,
   completeInterviewProgress,
@@ -19,8 +21,12 @@ import {
   type ObjectiveProgress,
   type ProgressState,
 } from "@/lib/progress";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-const STORAGE_KEY = "kerno-progress-v1";
+export const GUEST_STORAGE_KEY = "kerno-progress-v1";
+export const OWNER_STORAGE_KEY = "kerno-progress-owner-v1";
+
+export type SyncStatus = "guest" | "syncing" | "synced" | "error";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -59,7 +65,7 @@ function readObjectiveProgress(value: unknown): ObjectiveProgress | null {
   };
 }
 
-function sanitizeProgress(value: unknown): ProgressState {
+export function sanitizeProgress(value: unknown): ProgressState {
   if (!isRecord(value)) {
     return DEFAULT_PROGRESS_STATE;
   }
@@ -83,6 +89,15 @@ function sanitizeProgress(value: unknown): ProgressState {
     }
   }
 
+  const flashcardUpdatedAt: Record<string, string> = {};
+  if (isRecord(value.flashcardUpdatedAt)) {
+    for (const [cardId, timestamp] of Object.entries(value.flashcardUpdatedAt)) {
+      if (typeof timestamp === "string") {
+        flashcardUpdatedAt[cardId] = timestamp;
+      }
+    }
+  }
+
   return {
     xp: typeof value.xp === "number" && Number.isFinite(value.xp) ? Math.max(0, value.xp) : 0,
     streakDays:
@@ -99,39 +114,100 @@ function sanitizeProgress(value: unknown): ProgressState {
         : DEFAULT_PROGRESS_STATE.currentObjectiveId,
     objectives,
     flashcards,
+    flashcardUpdatedAt,
   };
 }
 
-function loadProgress(): ProgressState {
+function storageKeyFor(owner: string | null): string {
+  return owner ? `${GUEST_STORAGE_KEY}:${owner}` : GUEST_STORAGE_KEY;
+}
+
+export function readStoredProgress(storageKey: string): ProgressState | null {
   if (typeof window === "undefined") {
-    return DEFAULT_PROGRESS_STATE;
+    return null;
   }
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(storageKey);
     if (!raw) {
-      return DEFAULT_PROGRESS_STATE;
+      return null;
     }
     return sanitizeProgress(JSON.parse(raw));
   } catch {
-    return DEFAULT_PROGRESS_STATE;
+    return null;
   }
 }
 
-function saveProgress(state: ProgressState) {
+export function writeStoredProgress(storageKey: string, state: ProgressState) {
   if (typeof window === "undefined") {
     return;
   }
 
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(storageKey, JSON.stringify(state));
   } catch {}
 }
 
+export function removeStoredProgress(storageKey: string) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  try {
+    window.localStorage.removeItem(storageKey);
+  } catch {}
+}
+
+let activeOwner: string | null = null;
+let ownerInitialized = false;
+
+function readPersistedOwner(): string | null {
+  if (typeof window === "undefined" || !isSupabaseConfigured()) {
+    return null;
+  }
+
+  try {
+    const raw = window.localStorage.getItem(OWNER_STORAGE_KEY);
+    return raw && raw.length > 0 ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistOwner(owner: string | null) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  try {
+    if (owner) {
+      window.localStorage.setItem(OWNER_STORAGE_KEY, owner);
+    } else {
+      window.localStorage.removeItem(OWNER_STORAGE_KEY);
+    }
+  } catch {}
+}
+
+function loadProgress(): ProgressState {
+  return readStoredProgress(storageKeyFor(activeOwner)) ?? DEFAULT_PROGRESS_STATE;
+}
+
 let clientSnapshot = DEFAULT_PROGRESS_STATE;
+let syncStatus: SyncStatus = "guest";
 let initialized = false;
 let initializationScheduled = false;
 const listeners = new Set<() => void>();
+
+type ProgressEvent = "dirty" | "owner";
+let progressEventListener: ((event: ProgressEvent) => void) | null = null;
+
+export function setProgressEventListener(listener: ((event: ProgressEvent) => void) | null) {
+  progressEventListener = listener;
+}
+
+function emitProgressEvent(event: ProgressEvent) {
+  progressEventListener?.(event);
+}
 
 function notifyListeners() {
   for (const listener of listeners) {
@@ -145,6 +221,10 @@ function initializeSnapshot() {
   }
 
   initialized = true;
+  if (!ownerInitialized) {
+    ownerInitialized = true;
+    activeOwner = readPersistedOwner();
+  }
   clientSnapshot = loadProgress();
   notifyListeners();
 }
@@ -166,7 +246,19 @@ function subscribe(listener: () => void) {
   scheduleInitialize();
 
   const handleStorage = (event: StorageEvent) => {
-    if (event.key !== STORAGE_KEY) {
+    if (event.key === OWNER_STORAGE_KEY) {
+      const nextOwner = readPersistedOwner();
+      if (nextOwner !== activeOwner) {
+        activeOwner = nextOwner;
+        clientSnapshot = loadProgress();
+        initialized = true;
+        notifyListeners();
+        emitProgressEvent("owner");
+      }
+      return;
+    }
+
+    if (event.key !== storageKeyFor(activeOwner)) {
       return;
     }
     clientSnapshot = loadProgress();
@@ -190,23 +282,71 @@ function getServerSnapshot() {
   return DEFAULT_PROGRESS_STATE;
 }
 
+function getSyncStatusSnapshot() {
+  return syncStatus;
+}
+
+function getServerSyncStatusSnapshot(): SyncStatus {
+  return "guest";
+}
+
+export function getActiveOwner(): string | null {
+  return activeOwner;
+}
+
+export function getClientSnapshot(): ProgressState {
+  return clientSnapshot;
+}
+
+export function setOwner(userId: string | null) {
+  if (userId === activeOwner && ownerInitialized) {
+    return;
+  }
+
+  ownerInitialized = true;
+  activeOwner = userId;
+  persistOwner(userId);
+  clientSnapshot = loadProgress();
+  initialized = true;
+  notifyListeners();
+  emitProgressEvent("owner");
+}
+
+export function setSyncStatus(status: SyncStatus) {
+  if (status === syncStatus) {
+    return;
+  }
+
+  syncStatus = status;
+  notifyListeners();
+}
+
 function commitProgress(nextState: ProgressState) {
   if (nextState === clientSnapshot) {
     return;
   }
 
   clientSnapshot = nextState;
-  saveProgress(nextState);
+  writeStoredProgress(storageKeyFor(activeOwner), nextState);
   notifyListeners();
+}
+
+export function commitSyncedProgress(nextState: ProgressState) {
+  commitProgress(nextState);
 }
 
 function mutateProgress(mutate: (state: ProgressState) => ProgressState) {
   initializeSnapshot();
+  const before = clientSnapshot;
   commitProgress(mutate(clientSnapshot));
+  if (clientSnapshot !== before) {
+    emitProgressEvent("dirty");
+  }
 }
 
 type ProgressContextValue = {
   state: ProgressState;
+  syncStatus: SyncStatus;
   completeLesson: (objectiveId: string) => void;
   completeMission: (objectiveId: string, missionId: string, xpReward: number, totalMissions: number) => void;
   rateFlashcard: (
@@ -252,7 +392,36 @@ const progressActions = {
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const value = useMemo(() => ({ state, ...progressActions }), [state]);
+  const storeSyncStatus = useSyncExternalStore(subscribe, getSyncStatusSnapshot, getServerSyncStatusSnapshot);
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (loading) {
+      return;
+    }
+
+    setOwner(user?.id ?? null);
+  }, [loading, user]);
+
+  useEffect(() => {
+    let active = true;
+
+    void import("@/lib/progress-sync").then((module) => {
+      if (active) {
+        module.initProgressSync();
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const effectiveSyncStatus: SyncStatus = user ? storeSyncStatus : "guest";
+  const value = useMemo(
+    () => ({ state, syncStatus: effectiveSyncStatus, ...progressActions }),
+    [state, effectiveSyncStatus],
+  );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

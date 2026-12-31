@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Flame, Zap } from "lucide-react";
+import { AccountPill } from "@/components/layout/AccountPill";
 import { KernoLogo } from "@/components/ui/KernoLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { toPersianNumber } from "@/lib/format";
@@ -50,6 +51,7 @@ export function FloatingBubbleHeader({ title, onBack }: FloatingBubbleHeaderProp
               </span>
             </span>
           </div>
+          <AccountPill />
           <ThemeToggle />
         </div>
       </div>

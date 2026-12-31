@@ -121,7 +121,7 @@ export function InterviewPanel({ questions, objectiveId }: InterviewPanelProps) 
       <div className="mt-8 flex justify-center border-t border-subtle-border pt-7">
         <GlassButton variant={objective.interviewDone ? "glass" : "primary"} onClick={() => completeInterview(objectiveId)} disabled={objective.interviewDone}>
           {objective.interviewDone ? <Check aria-hidden="true" className="size-4 text-xp-green" /> : null}
-          {objective.interviewDone ? "این بخش تثبیت شد" : "تثبیت این بخش"}
+          {objective.interviewDone ? "این بخش تثبیت شد" : "تثبیت این بخش (+۱۵ XP)"}
         </GlassButton>
       </div>
     </div>

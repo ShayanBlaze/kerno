@@ -19,7 +19,10 @@ export type ProgressState = {
   currentObjectiveId: string;
   objectives: Record<string, ObjectiveProgress>;
   flashcards: Record<string, FlashcardStatus>;
+  flashcardUpdatedAt?: Record<string, string>;
 };
+
+export const XP_AWARDS = { lesson: 20, flashcards: 15, interview: 15, chapter: 50 } as const;
 
 export const DEFAULT_CURRENT_OBJECTIVE_ID = "103.1";
 
@@ -115,9 +118,9 @@ export function completeLessonProgress(
   const active = touchStreak(state, today);
 
   return putObjective(
-    { ...active, xp: active.xp + 20 },
+    { ...active, xp: active.xp + XP_AWARDS.lesson },
     objectiveId,
-    { ...objective, lessonDone: true, xpEarned: objective.xpEarned + 20 },
+    { ...objective, lessonDone: true, xpEarned: objective.xpEarned + XP_AWARDS.lesson },
   );
 }
 
@@ -157,10 +160,12 @@ export function rateFlashcardProgress(
   rating: Exclude<FlashcardStatus, "new">,
   cardIds: string[],
   today = localDateString(),
+  ratedAt = new Date().toISOString(),
 ): ProgressState {
+  const flashcardUpdatedAt = { ...state.flashcardUpdatedAt, [cardId]: ratedAt };
+
   if (state.flashcards[cardId] === rating) {
-    const active = touchStreak(state, today);
-    return active === state ? state : active;
+    return { ...touchStreak(state, today), flashcardUpdatedAt };
   }
 
   const active = touchStreak(state, today);
@@ -168,12 +173,13 @@ export function rateFlashcardProgress(
   const objective = getObjectiveProgress(active, objectiveId);
   const allRated = cardIds.every((id) => flashcards[id] === "review" || flashcards[id] === "mastered");
   const shouldAwardDeck = allRated && !objective.flashcardsDone;
-  const xpAward = shouldAwardDeck ? 15 : 0;
+  const xpAward = shouldAwardDeck ? XP_AWARDS.flashcards : 0;
 
   const withFlashcards = {
     ...active,
     xp: active.xp + xpAward,
     flashcards,
+    flashcardUpdatedAt,
   };
 
   return putObjective(
@@ -200,7 +206,11 @@ export function completeInterviewProgress(
 
   const active = touchStreak(state, today);
 
-  return putObjective(active, objectiveId, { ...objective, interviewDone: true });
+  return putObjective(
+    { ...active, xp: active.xp + XP_AWARDS.interview },
+    objectiveId,
+    { ...objective, interviewDone: true, xpEarned: objective.xpEarned + XP_AWARDS.interview },
+  );
 }
 
 export function canCompleteChapter(objective: ObjectiveProgress): boolean {
@@ -232,9 +242,9 @@ export function completeChapterProgress(
   }
 
   return putObjective(
-    { ...active, xp: active.xp + 50, currentObjectiveId },
+    { ...active, xp: active.xp + XP_AWARDS.chapter, currentObjectiveId },
     objectiveId,
-    { ...objective, completedAt, xpEarned: objective.xpEarned + 50 },
+    { ...objective, completedAt, xpEarned: objective.xpEarned + XP_AWARDS.chapter },
   );
 }
 
