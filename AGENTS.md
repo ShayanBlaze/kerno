@@ -24,6 +24,9 @@ Before writing or modifying code, ALWAYS read and strictly follow:
 - NO heavy drop shadows (`shadow-xl`/`shadow-2xl`) or nested card-inside-card clutter.
 - NO English UI chrome labels (buttons, tabs, empty states, navigation must be natural Persian).
 
+## PWA Verification
+Test PWA behavior with `npm run build && npm run start`; the service worker is intentionally disabled during `next dev`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

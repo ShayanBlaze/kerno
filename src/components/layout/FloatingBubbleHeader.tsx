@@ -31,7 +31,7 @@ export function FloatingBubbleHeader({ title, onBack }: FloatingBubbleHeaderProp
               <ArrowRight aria-hidden="true" className="size-4" />
             </button>
           ) : null}
-          <KernoLogo className="size-6 shrink-0 max-[380px]:hidden" />
+          <KernoLogo className="size-6 shrink-0 max-[395px]:hidden" />
           <h1 className="min-w-0 truncate text-[13px] font-extrabold text-primary-ink sm:text-base">
             {title}
           </h1>
