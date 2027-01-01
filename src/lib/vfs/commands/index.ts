@@ -2,7 +2,7 @@ import type { CommandImplementation, CommandSpec } from "@/lib/vfs/types";
 import { cdCommand, lsCommand, pwdCommand } from "@/lib/vfs/commands/navigation";
 import { cpCommand, mkdirCommand, mvCommand, rmCommand, rmdirCommand, touchCommand } from "@/lib/vfs/commands/files";
 import { chmodCommand, chownCommand, lnCommand, statCommand } from "@/lib/vfs/commands/links-perms";
-import { catCommand, cutCommand, headCommand, sortCommand, tailCommand, teeCommand, trCommand, uniqCommand, wcCommand } from "@/lib/vfs/commands/text";
+import { catCommand, cutCommand, headCommand, nlCommand, sortCommand, tailCommand, teeCommand, trCommand, uniqCommand, wcCommand } from "@/lib/vfs/commands/text";
 import { findCommand, grepCommand } from "@/lib/vfs/commands/search";
 import { echoCommand, exportCommand, falseCommand, historyCommand, setCommand, trueCommand, unsetCommand } from "@/lib/vfs/commands/shell-builtins";
 import { envCommand, printenvCommand, typeCommand, whichCommand } from "@/lib/vfs/commands/env";
@@ -31,7 +31,8 @@ const baseEntries: Entry[] = [
   ["head", "external", headCommand, "output the first part of files", "head [-n count] [file...]", ["-n lines"]],
   ["tail", "external", tailCommand, "output the last part of files", "tail [-n count] [file...]", ["-n lines", "-n +N from line N"]],
   ["wc", "external", wcCommand, "print line, word, and byte counts", "wc [-lwc] [file...]", ["-l lines", "-w words", "-c bytes"]],
-  ["sort", "external", sortCommand, "sort lines of text", "sort [-rnu] [file...]", ["-r reverse", "-n numeric", "-u unique"]],
+  ["sort", "external", sortCommand, "sort lines of text", "sort [-rnu] [-t separator] [-k keydef]... [file...]", ["-r reverse", "-n numeric", "-u unique", "-t field separator", "-k sort key"]],
+  ["nl", "external", nlCommand, "number lines of files", "nl [-b style] [-s separator] [file...]", ["-b numbering style", "-s number separator"]],
   ["uniq", "external", uniqCommand, "omit repeated adjacent lines", "uniq [-c] [input]", ["-c count repetitions"]],
   ["cut", "external", cutCommand, "remove sections from each line", "cut -d delimiter -f list [file...]", ["-d delimiter", "-f fields"]],
   ["tr", "external", trCommand, "translate or delete characters", "tr [-ds] set1 [set2]", ["-d delete", "-s squeeze repeats"]],

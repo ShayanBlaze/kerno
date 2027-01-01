@@ -1,7 +1,9 @@
 import { chapter1031 } from "@/content/chapters/103.1";
+import { chapter1032 } from "@/content/chapters/103.2";
+import { chapter1033 } from "@/content/chapters/103.3";
 import type { ChapterContent } from "@/types/curriculum";
 
-const chapterList: ChapterContent[] = [chapter1031];
+const chapterList: ChapterContent[] = [chapter1031, chapter1032, chapter1033];
 
 const chapters: ReadonlyMap<string, ChapterContent> = new Map(
   chapterList.map((chapter) => [chapter.objectiveId, chapter]),

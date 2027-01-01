@@ -7,6 +7,7 @@ export type OptionSpec = {
 export type ParsedOptions = {
   flags: Set<string>;
   values: Map<string, string>;
+  lists: Map<string, string[]>;
   operands: string[];
   error: string | null;
 };
@@ -14,7 +15,14 @@ export type ParsedOptions = {
 export function parseOptions(command: string, args: string[], spec: OptionSpec): ParsedOptions {
   const flags = new Set<string>();
   const values = new Map<string, string>();
+  const lists = new Map<string, string[]>();
   const operands: string[] = [];
+  const recordValue = (char: string, value: string) => {
+    values.set(char, value);
+    const entries = lists.get(char) ?? [];
+    entries.push(value);
+    lists.set(char, entries);
+  };
   let end = false;
 
   for (let index = 0; index < args.length; index += 1) {
@@ -32,7 +40,7 @@ export function parseOptions(command: string, args: string[], spec: OptionSpec):
       if (spec.long?.includes(name)) {
         flags.add(name);
       } else {
-        return { flags, values, operands, error: `${command}: unrecognized option '--${name}'\n` };
+        return { flags, values, lists, operands, error: `${command}: unrecognized option '--${name}'\n` };
       }
       continue;
     }
@@ -42,22 +50,22 @@ export function parseOptions(command: string, args: string[], spec: OptionSpec):
       if (spec.values.includes(char)) {
         const attached = arg.slice(offset + 1);
         if (attached.length > 0) {
-          values.set(char, attached);
+          recordValue(char, attached);
         } else if (index + 1 < args.length) {
           index += 1;
-          values.set(char, args[index]);
+          recordValue(char, args[index]);
         } else {
-          return { flags, values, operands, error: `${command}: option requires an argument -- '${char}'\n` };
+          return { flags, values, lists, operands, error: `${command}: option requires an argument -- '${char}'\n` };
         }
         break;
       }
       if (!spec.flags.includes(char)) {
-        return { flags, values, operands, error: `${command}: invalid option -- '${char}'\n` };
+        return { flags, values, lists, operands, error: `${command}: invalid option -- '${char}'\n` };
       }
       flags.add(char);
     }
   }
-  return { flags, values, operands, error: null };
+  return { flags, values, lists, operands, error: null };
 }
 
 export function invalidOperand(command: string, operand: string): string {

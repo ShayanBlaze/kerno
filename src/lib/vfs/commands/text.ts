@@ -98,19 +98,136 @@ export const wcCommand: CommandImplementation = (args, context) => {
   return { exitCode: input.status };
 };
 
+type SortKey = {
+  start: number;
+  end: number | null;
+  numeric: boolean;
+  reverse: boolean;
+};
+
+function numericSortValue(text: string): number {
+  const value = Number.parseFloat(text);
+  return Number.isNaN(value) ? 0 : value;
+}
+
+function compareSortValues(first: string, second: string, numeric: boolean): number {
+  if (numeric) {
+    const firstValue = numericSortValue(first);
+    const secondValue = numericSortValue(second);
+    return firstValue === secondValue ? 0 : firstValue < secondValue ? -1 : 1;
+  }
+  return first.localeCompare(second);
+}
+
+function parseSortKey(specification: string, globalNumeric: boolean, globalReverse: boolean): SortKey | null {
+  const match = /^(\d+)([nr]*)(?:,(\d+)([nr]*))?$/.exec(specification);
+  if (!match) return null;
+  const start = Number(match[1]);
+  const end = match[3] === undefined ? null : Number(match[3]);
+  if (start === 0 || end === 0) return null;
+  const ownModifiers = `${match[2]}${match[4] ?? ""}`;
+  return {
+    start,
+    end,
+    numeric: ownModifiers.length > 0 ? ownModifiers.includes("n") : globalNumeric,
+    reverse: ownModifiers.length > 0 ? ownModifiers.includes("r") : globalReverse,
+  };
+}
+
+function extractSortKey(line: string, key: SortKey, separator: string | null): string {
+  if (separator !== null) {
+    const fields = line.split(separator);
+    return fields.slice(key.start - 1, key.end ?? fields.length).join(separator);
+  }
+  const fields = line.match(/\s*\S+/g) ?? [];
+  return fields.slice(key.start - 1, key.end ?? fields.length).join("").trimStart();
+}
+
 export const sortCommand: CommandImplementation = (args, context) => {
-  const parsed = parseOptions("sort", args, { flags: "rnu", values: "" });
+  const parsed = parseOptions("sort", args, { flags: "rnu", values: "kt" });
   if (parsed.error) { context.err(parsed.error); return { exitCode: 1 }; }
+
+  const separatorValue = parsed.values.get("t");
+  let separator: string | null = null;
+  if (separatorValue !== undefined) {
+    const separatorLength = Array.from(separatorValue).length;
+    if (separatorLength === 0) {
+      context.err("sort: empty tab\n");
+      return { exitCode: 2 };
+    }
+    if (separatorLength !== 1) {
+      context.err(`sort: multi-character tab ‘${separatorValue}’\n`);
+      return { exitCode: 2 };
+    }
+    separator = separatorValue;
+  }
+
+  const globalNumeric = parsed.flags.has("n");
+  const globalReverse = parsed.flags.has("r");
+  const keys: SortKey[] = [];
+  for (const specification of parsed.lists.get("k") ?? []) {
+    const key = parseSortKey(specification, globalNumeric, globalReverse);
+    if (!key) {
+      context.err(`sort: invalid key specification ‘${specification}’\n`);
+      return { exitCode: 2 };
+    }
+    keys.push(key);
+  }
+
   const input = readInputs("sort", parsed.operands, context);
   let lines = input.data.flatMap((file) => splitLines(file.text));
-  const numeric = (line: string): number => {
-    const value = Number.parseFloat(line);
-    return Number.isNaN(value) ? 0 : value;
+  const fallbackCompare = (first: string, second: string) => {
+    const result = first.localeCompare(second);
+    return globalReverse ? -result : result;
   };
-  lines.sort((a, b) => parsed.flags.has("n") ? numeric(a) - numeric(b) : a.localeCompare(b));
-  if (parsed.flags.has("r")) lines.reverse();
-  if (parsed.flags.has("u")) lines = lines.filter((line, index) => index === 0 || line !== lines[index - 1]);
+  const keyCompare = (first: string, second: string, useFallback: boolean): number => {
+    if (keys.length === 0) {
+      const result = compareSortValues(first, second, globalNumeric);
+      if (result !== 0) return globalReverse ? -result : result;
+      return useFallback ? fallbackCompare(first, second) : 0;
+    }
+    for (const key of keys) {
+      const result = compareSortValues(extractSortKey(first, key, separator), extractSortKey(second, key, separator), key.numeric);
+      if (result !== 0) return key.reverse ? -result : result;
+    }
+    return useFallback ? fallbackCompare(first, second) : 0;
+  };
+  const equalKeys = (first: string, second: string): boolean => {
+    if (keys.length === 0) return compareSortValues(first, second, globalNumeric) === 0;
+    return keys.every((key) =>
+      compareSortValues(extractSortKey(first, key, separator), extractSortKey(second, key, separator), key.numeric) === 0,
+    );
+  };
+
+  const unique = parsed.flags.has("u");
+  lines.sort((first, second) => keyCompare(first, second, !unique));
+  if (unique) lines = lines.filter((line, index) => index === 0 || !equalKeys(line, lines[index - 1]));
   if (lines.length > 0) context.out(`${lines.join("\n")}\n`);
+  return { exitCode: input.status };
+};
+
+export const nlCommand: CommandImplementation = (args, context) => {
+  const parsed = parseOptions("nl", args, { flags: "", values: "bs" });
+  if (parsed.error) { context.err(parsed.error); return { exitCode: 1 }; }
+  const style = parsed.values.get("b") ?? "t";
+  if (style !== "t" && style !== "a" && style !== "n") {
+    context.err(`nl: invalid body numbering style: ‘${style}’\n`);
+    return { exitCode: 1 };
+  }
+  const separator = parsed.values.get("s") ?? "\t";
+  const input = readInputs("nl", parsed.operands, context);
+  let lineNumber = 1;
+  for (const file of input.data) {
+    for (const line of splitLines(file.text)) {
+      const numbered = style === "a" || (style === "t" && line.length > 0);
+      if (numbered) {
+        context.out(`${`${lineNumber}`.padStart(6, " ")}${separator}${line}\n`);
+        lineNumber += 1;
+      } else {
+        context.out(`${" ".repeat(6 + separator.length)}${line}\n`);
+      }
+    }
+  }
   return { exitCode: input.status };
 };
 
@@ -175,6 +292,21 @@ export const cutCommand: CommandImplementation = (args, context) => {
   return { exitCode: input.status };
 };
 
+function decodeTrEscapes(set: string): string {
+  let output = "";
+  for (let index = 0; index < set.length; index += 1) {
+    if (set[index] === "\\" && index + 1 < set.length) {
+      const escaped = set[index + 1];
+      if (escaped === "n") { output += "\n"; index += 1; continue; }
+      if (escaped === "t") { output += "\t"; index += 1; continue; }
+      if (escaped === "r") { output += "\r"; index += 1; continue; }
+      if (escaped === "\\") { output += "\\"; index += 1; continue; }
+    }
+    output += set[index];
+  }
+  return output;
+}
+
 function expandSet(set: string): string {
   let output = "";
   for (let index = 0; index < set.length; index += 1) {
@@ -196,8 +328,8 @@ export const trCommand: CommandImplementation = (args, context) => {
   const parsed = parseOptions("tr", args, { flags: "ds", values: "" });
   if (parsed.error) { context.err(parsed.error); return { exitCode: 1 }; }
   if (parsed.operands.length < 1) { context.err("tr: missing operand\n"); return { exitCode: 1 }; }
-  const set1 = expandSet(parsed.operands[0]);
-  const set2 = expandSet(parsed.operands[1] ?? "");
+  const set1 = expandSet(decodeTrEscapes(parsed.operands[0]));
+  const set2 = expandSet(decodeTrEscapes(parsed.operands[1] ?? ""));
   let text = context.stdin;
   if (parsed.flags.has("d")) {
     text = Array.from(text).filter((char) => !set1.includes(char)).join("");

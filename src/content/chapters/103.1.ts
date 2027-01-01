@@ -1,8 +1,5 @@
-import type { ChapterContent, CommandAttempt, ExecutedCommand } from "@/types/curriculum";
-
-function succeeded(attempt: CommandAttempt, name: string): ExecutedCommand[] {
-  return attempt.executed.filter((command) => command.argv[0] === name && command.exitCode === 0);
-}
+import { succeeded } from "@/content/chapters/helpers";
+import type { ChapterContent } from "@/types/curriculum";
 
 export const chapter1031: ChapterContent = {
   objectiveId: "103.1",

@@ -60,7 +60,7 @@ test("normalizeSearch unifies Arabic letters, ZWNJ, digits, diacritics, and back
 
 test("Persian digits in search can find objective 103.1", () => {
   const questions = collectQuestions(getAllChapters());
-  const results = filterQuestions(questions, "۱۰۳", "all", "all");
+  const results = filterQuestions(questions, "۱۰۳.۱", "all", "all");
   assert.ok(results.length > 0);
   assert.ok(results.every((item) => item.objectiveId === "103.1"));
 });

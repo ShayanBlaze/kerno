@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createSimulatedShell } from "@/lib/lab/simulated-shell";
+import { sortCommand } from "@/lib/vfs/commands/text";
+import { ROOT } from "@/lib/vfs/filesystem";
+import { createBaseFileSystem } from "@/lib/vfs/snapshot";
+import type { CommandContext } from "@/lib/vfs/types";
 
 const environment = {
   HOME: "/home/student",
@@ -113,6 +117,87 @@ test("sort uniq cut and tr", () => {
   assert.equal(sh.execute("echo hello | tr a-z A-Z").output, "HELLO\n");
   assert.equal(sh.execute("echo hello | tr -d l").output, "heo\n");
   assert.equal(sh.execute("echo booook | tr -s o").output, "bok\n");
+});
+
+test("sort field keys support separators, numeric order, repetition, reverse, and unique", () => {
+  const sh = shell();
+  sh.execute("echo 'x:10:2:z' > keys; echo 'a:2:10:y' >> keys; echo 'b:1:1:x' >> keys");
+  assert.equal(sh.execute("sort -t: -k3n keys").output, "b:1:1:x\nx:10:2:z\na:2:10:y\n");
+  assert.equal(sh.execute("sort -t : -k 3 -n -r keys").output, "a:2:10:y\nx:10:2:z\nb:1:1:x\n");
+
+  sh.execute("echo 'alpha 2 z' > whitespace; echo '  beta 10 y' >> whitespace; echo 'gamma 1 x' >> whitespace");
+  assert.equal(sh.execute("sort -k2,2 whitespace").output, "gamma 1 x\n  beta 10 y\nalpha 2 z\n");
+
+  sh.execute("echo 'a 10 x' > multi; echo 'a 2 y' >> multi; echo 'b 1 z' >> multi");
+  assert.equal(sh.execute("sort -k1,1 -k2n multi").output, "a 2 y\na 10 x\nb 1 z\n");
+  assert.equal(sh.execute("sort -k2 -n multi").output, "b 1 z\na 2 y\na 10 x\n");
+
+  sh.execute("echo 'a 10 x' > reversekeys; echo 'b 2 y' >> reversekeys; echo 'c 1 z' >> reversekeys");
+  assert.equal(sh.execute("sort -r -k2n reversekeys").output, "c 1 z\nb 2 y\na 10 x\n");
+  assert.equal(sh.execute("sort -k2,2nr reversekeys").output, "a 10 x\nb 2 y\nc 1 z\n");
+
+  sh.execute("echo 'a,2,x' > comma; echo 'b,1,y' >> comma; echo 'c,2,z' >> comma; echo 'd,1,w' >> comma");
+  assert.equal(sh.execute("sort -t, -k2,2 -u comma").output, "b,1,y\na,2,x\n");
+
+  sh.execute("echo 'b 2 x' > tied; echo 'a 2 y' >> tied");
+  assert.equal(sh.execute("sort -k2n tied").output, "a 2 y\nb 2 x\n");
+  assert.equal(sh.execute("sort -r -k2n tied").output, "b 2 x\na 2 y\n");
+  assert.equal(sh.execute("sort -k2n -u tied").output, "b 2 x\n");
+});
+
+test("sort rejects invalid separators and key definitions", () => {
+  const sh = shell();
+  sh.execute("echo 'x:1' > keys");
+  const multiCharacter = sh.execute("sort -t xx keys");
+  assert.equal(multiCharacter.exitCode, 2);
+  assert.equal(multiCharacter.output, "sort: multi-character tab ‘xx’\n");
+  const zeroField = sh.execute("sort -k 0 keys");
+  assert.equal(zeroField.exitCode, 2);
+  assert.equal(zeroField.output, "sort: invalid key specification ‘0’\n");
+  const invalid = sh.execute("sort -k nope keys");
+  assert.equal(invalid.exitCode, 2);
+  assert.equal(invalid.output, "sort: invalid key specification ‘nope’\n");
+
+  let error = "";
+  const context: CommandContext = {
+    fs: createBaseFileSystem([]),
+    cwd: "/home/student",
+    variables: {},
+    exportedNames: new Set<string>(),
+    user: ROOT,
+    stdin: "",
+    isTty: false,
+    now: () => 0,
+    out() {},
+    err(text) { error += text; },
+    execute: () => 0,
+    history: [],
+    xtrace: false,
+    processes: [],
+  };
+  assert.equal(sortCommand(["-t", ""], context).exitCode, 2);
+  assert.equal(error, "sort: empty tab\n");
+});
+
+test("nl numbers lines by style, separator, files, and stdin", () => {
+  const sh = shell();
+  sh.execute("echo 'one' > numbered; echo '' >> numbered; echo 'two' >> numbered");
+  assert.equal(sh.execute("nl numbered").output, "     1\tone\n       \n     2\ttwo\n");
+  assert.equal(sh.execute("nl -b a numbered").output, "     1\tone\n     2\t\n     3\ttwo\n");
+  assert.equal(sh.execute("nl -s ': ' numbered").output, "     1: one\n        \n     2: two\n");
+  assert.equal(sh.execute("nl -b n numbered").output, "       one\n       \n       two\n");
+  assert.equal(sh.execute("echo 'pipe' | nl").output, "     1\tpipe\n");
+  const invalidStyle = sh.execute("nl -b x numbered");
+  assert.equal(invalidStyle.exitCode, 1);
+  assert.equal(invalidStyle.output, "nl: invalid body numbering style: ‘x’\n");
+  assert.equal(sh.execute("type nl").output, "nl is /usr/bin/nl\n");
+});
+
+test("tr interprets common backslash escapes in sets", () => {
+  const sh = shell();
+  assert.equal(sh.execute("echo a:b | tr ':' '\\n'").output, "a\nb\n");
+  assert.equal(sh.execute("echo 'a' | tr '\\n' ' '").output, "a ");
+  assert.equal(sh.execute("echo -e 'a\\r' | tr -d '\\r'").output, "a\n");
 });
 
 test("glob expansion, quoting, variables, chaining, cd and OLDPWD", () => {
