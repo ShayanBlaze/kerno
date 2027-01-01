@@ -10,4 +10,6 @@ export type ShellExecutionResult = {
 export interface ShellAdapter {
   execute(line: string): ShellExecutionResult;
   getState(): ShellState;
+  complete(line: string, cursor: number): { line: string; cursor: number; candidates: string[] };
+  interrupt(): void;
 }

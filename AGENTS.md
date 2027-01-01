@@ -14,7 +14,7 @@ Before writing or modifying code, ALWAYS read and strictly follow:
 - **TypeScript Strictness:** Zero `any` types unless explicitly justified. Keep components modular and small.
 - **Content-as-Code:** Never hardcode long educational lessons or full syllabus data directly inside UI components. Read curriculum metadata from `docs/LPIC1_SYLLABUS.json` and chapter content from `src/content/chapters/`.
 - **BiDi Discipline (RTL/LTR):** The app is Persian (`dir="rtl"`, `lang="fa"`). Every Linux command, file path (`/etc/fstab`), flag (`-la`), config snippet, and terminal I/O MUST be isolated in `dir="ltr"` with `unicode-bidi: isolate` and `JetBrains Mono`.
-- **Verification Gate:** Before completing ANY task, run `npm run lint` and `npm run build` (or `npx tsc --noEmit`) and fix all errors.
+- **Verification Gate:** Before completing ANY task, run `npm test`, `npm run lint` and `npm run build` (or `npx tsc --noEmit`) and fix all errors.
 
 ## STRICTLY BANNED (Anti-AI-Slop Rules)
 - NO full-width opaque top navigation bars that block the top of the screen. Use the Floating Liquid Glass Bubble Header defined in `docs/DESIGN_SYSTEM.md`.

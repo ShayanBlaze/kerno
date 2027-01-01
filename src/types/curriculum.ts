@@ -1,3 +1,5 @@
+import type { VfsReader } from "@/lib/vfs/types";
+
 export type ExamId = "101-500" | "102-500";
 
 export type SyllabusObjective = {
@@ -80,8 +82,18 @@ export type Lesson = {
   pitfalls: string[];
 };
 
+export type InitialFile = string | {
+  content?: string;
+  mode?: number;
+  owner?: string;
+  group?: string;
+  directory?: true;
+  symlinkTo?: string;
+};
+
 export type ShellState = {
   cwd: string;
+  vfs: VfsReader;
   variables: Readonly<Record<string, string>>;
   exportedNames: readonly string[];
   history: readonly string[];
@@ -115,6 +127,7 @@ export type ChapterLab = {
   briefing: string;
   initialDirectory: string;
   environment: Readonly<Record<string, string>>;
+  initialFiles?: Readonly<Record<string, InitialFile>>;
   missions: LabMission[];
 };
 

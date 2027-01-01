@@ -60,6 +60,7 @@ export function ChapterLabView({ lab, objectiveId }: ChapterLabViewProps) {
         <InteractiveTerminal
           initialDirectory={lab.initialDirectory}
           environment={lab.environment}
+          initialFiles={lab.initialFiles}
           onCommand={handleCommand}
         />
 
