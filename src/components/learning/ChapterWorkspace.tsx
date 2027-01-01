@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useLayoutEffect, useState } from "react";
 import { ChapterCompleteModal } from "@/components/learning/ChapterCompleteModal";
 import { ChapterLabView } from "@/components/learning/ChapterLabView";
 import {
   ChapterLayerTabs,
   getChapterLayerPanelId,
   getChapterLayerTabId,
-  type ChapterLayerId,
 } from "@/components/learning/ChapterLayerTabs";
 import { FlashcardDeck } from "@/components/learning/FlashcardDeck";
 import { InterviewPanel } from "@/components/learning/InterviewPanel";
@@ -17,6 +17,7 @@ import { CodePill } from "@/components/ui/CodePill";
 import { GlassButtonLink } from "@/components/ui/GlassButton";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { getChapterContent } from "@/content/chapters";
+import { parseChapterLayer, type ChapterLayerId } from "@/lib/chapter-layers";
 import { toPersianNumber } from "@/lib/format";
 import { getObjectiveProgress } from "@/lib/progress";
 import { useProgress } from "@/lib/progress-store";
@@ -26,6 +27,24 @@ type ChapterWorkspaceProps = {
   objective: ObjectiveEntry;
   orderedObjectiveIds: string[];
 };
+
+type ChapterLayerDeepLinkProps = {
+  onLayer: (layer: ChapterLayerId) => void;
+};
+
+function ChapterLayerDeepLink({ onLayer }: ChapterLayerDeepLinkProps) {
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+
+  useLayoutEffect(() => {
+    const layer = parseChapterLayer(tabParam);
+    if (layer) {
+      onLayer(layer);
+    }
+  }, [onLayer, tabParam]);
+
+  return null;
+}
 
 export function ChapterWorkspace({ objective, orderedObjectiveIds }: ChapterWorkspaceProps) {
   const content = getChapterContent(objective.id);
@@ -79,6 +98,9 @@ export function ChapterWorkspace({ objective, orderedObjectiveIds }: ChapterWork
           </GlassCard>
         ) : (
           <>
+            <Suspense fallback={null}>
+              <ChapterLayerDeepLink onLayer={setActiveLayer} />
+            </Suspense>
             <div className="mt-7">
               <ChapterLayerTabs
                 activeLayer={activeLayer}

@@ -1,9 +1,17 @@
 import { chapter1031 } from "@/content/chapters/103.1";
 import type { ChapterContent } from "@/types/curriculum";
 
+const chapterList: ChapterContent[] = [chapter1031];
+
 const chapters: ReadonlyMap<string, ChapterContent> = new Map(
-  [chapter1031].map((chapter) => [chapter.objectiveId, chapter]),
+  chapterList.map((chapter) => [chapter.objectiveId, chapter]),
 );
+
+export function getAllChapters(): ChapterContent[] {
+  return [...chapterList].sort((first, second) =>
+    first.objectiveId.localeCompare(second.objectiveId, undefined, { numeric: true }),
+  );
+}
 
 export function getChapterContent(objectiveId: string): ChapterContent | undefined {
   return chapters.get(objectiveId);

@@ -5,14 +5,22 @@ import {
   navigationTabs,
   type AppTabId,
 } from "@/components/layout/navigation";
-import { PrimitiveShowcaseCard } from "@/components/layout/PrimitiveShowcaseCard";
+import { GlobalFlashcardsView } from "@/components/hubs/GlobalFlashcardsView";
+import { GlobalInterviewView } from "@/components/hubs/GlobalInterviewView";
+import { GlobalLabView } from "@/components/hubs/GlobalLabView";
 import { LearningPathView } from "@/components/path/LearningPathView";
 import type { Syllabus } from "@/types/curriculum";
 
 const panelDescriptions: Record<"flashcards" | "interview" | "lab", string> = {
-  flashcards: "دک مرور فلش‌کارت‌ها برای تثبیت دستورها، مسیرها و مفاهیم در این بخش قرار می‌گیرد. مرورها بر اساس وضعیت آشنایی شما تنظیم خواهند شد.",
-  interview: "پرسش‌های مصاحبه و سناریوهای واقعی عیب‌یابی لینوکس اینجا گرد هم می‌آیند. هر پاسخ با دلیل تشخیص و نکته کلیدی همراه خواهد بود.",
-  lab: "ترمینال تمرینی و مأموریت‌های عملی مرتبط با هر فصل در این بخش در دسترس خواهد بود. اجرای دستورها در محیطی امن و شبیه‌سازی‌شده انجام می‌شود.",
+  flashcards: "همه‌ی فلش‌کارت‌های فصل‌های آماده در یک دک؛ بر اساس وضعیت آشنایی یا فصل فیلتر کنید.",
+  interview: "پرسش‌های مصاحبه و سناریوهای عیب‌یابی همه‌ی فصل‌ها، با پاسخ گام‌به‌گام.",
+  lab: "آزادانه تمرین کنید یا سراغ مأموریت‌های هر فصل بروید.",
+};
+
+const hubViews = {
+  flashcards: <GlobalFlashcardsView />,
+  interview: <GlobalInterviewView />,
+  lab: <GlobalLabView />,
 };
 
 type TabPanelContentProps = {
@@ -40,7 +48,9 @@ export function TabPanelContent({ activeTab, syllabus }: TabPanelContentProps) {
               {panelDescriptions[activeTab]}
             </p>
           </div>
-          <PrimitiveShowcaseCard />
+          <div className="mt-7">
+            {hubViews[activeTab]}
+          </div>
         </>
       )}
     </section>

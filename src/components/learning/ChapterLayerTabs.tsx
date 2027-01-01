@@ -4,8 +4,7 @@ import { motion } from "framer-motion";
 import { BookOpen, Check, FlaskConical, Layers, MessagesSquare, type LucideIcon } from "lucide-react";
 import { useRef, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
-
-export type ChapterLayerId = "lesson" | "lab" | "flashcards" | "interview";
+import type { ChapterLayerId } from "@/lib/chapter-layers";
 
 type ChapterLayerTabsProps = {
   activeLayer: ChapterLayerId;

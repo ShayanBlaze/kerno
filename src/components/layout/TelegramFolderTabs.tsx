@@ -8,6 +8,7 @@ import {
   navigationTabs,
   type AppTabId,
 } from "@/components/layout/navigation";
+import { getAllChapters } from "@/content/chapters";
 import { cn } from "@/lib/cn";
 import { toPersianNumber } from "@/lib/format";
 import type { ObjectiveCounts } from "@/types/curriculum";
@@ -19,6 +20,12 @@ type TelegramFolderTabsProps = {
 };
 
 const activePillSpring = { type: "spring", stiffness: 380, damping: 30 } as const;
+
+const readyChapters = getAllChapters();
+const hubBadgeCounts = {
+  flashcards: readyChapters.reduce((total, chapter) => total + chapter.flashcards.length, 0),
+  interview: readyChapters.reduce((total, chapter) => total + chapter.interviewQuestions.length, 0),
+} as const;
 
 export function TelegramFolderTabs({ activeTab, counts, onTabChange }: TelegramFolderTabsProps) {
   const stripRef = useRef<HTMLDivElement>(null);
@@ -82,6 +89,8 @@ export function TelegramFolderTabs({ activeTab, counts, onTabChange }: TelegramF
     path: counts.total,
     exam101: counts.exam101,
     exam102: counts.exam102,
+    flashcards: hubBadgeCounts.flashcards,
+    interview: hubBadgeCounts.interview,
   };
 
   return (

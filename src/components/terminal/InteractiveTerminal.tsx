@@ -1,16 +1,21 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from "react";
 import { createSimulatedShell } from "@/lib/lab/simulated-shell";
 import type { ShellAdapter } from "@/lib/lab/types";
 import type { CommandAttempt, InitialFile } from "@/types/curriculum";
+
+export type InteractiveTerminalHandle = {
+  insert: (command: string) => void;
+};
 
 type InteractiveTerminalProps = {
   initialDirectory: string;
   environment: Readonly<Record<string, string>>;
   initialFiles?: Readonly<Record<string, InitialFile>>;
   onCommand: (attempt: CommandAttempt) => void;
+  ref?: Ref<InteractiveTerminalHandle>;
 };
 
 type TranscriptEntry = {
@@ -25,7 +30,7 @@ function formatPrompt(cwd: string, home: string): string {
   return `student@kerno:${display}$`;
 }
 
-export function InteractiveTerminal({ initialDirectory, environment, initialFiles, onCommand }: InteractiveTerminalProps) {
+export function InteractiveTerminal({ initialDirectory, environment, initialFiles, onCommand, ref }: InteractiveTerminalProps) {
   const [shell, setShell] = useState<ShellAdapter>(() => createSimulatedShell({ cwd: initialDirectory, environment, initialFiles }));
   const nextIdRef = useRef(1);
   const outputRef = useRef<HTMLDivElement>(null);
@@ -43,6 +48,14 @@ export function InteractiveTerminal({ initialDirectory, environment, initialFile
       output.scrollTop = output.scrollHeight;
     }
   }, [transcript]);
+
+  useImperativeHandle(ref, () => ({
+    insert(command: string) {
+      setInput(command);
+      setHistoryIndex(null);
+      inputRef.current?.focus();
+    },
+  }), []);
 
   const shellState = shell.getState();
   const prompt = formatPrompt(shellState.cwd, shellState.variables.HOME ?? environment.HOME ?? "/home/student");
