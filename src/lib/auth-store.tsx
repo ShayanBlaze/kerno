@@ -17,6 +17,9 @@ export type AuthErrorCode =
   | "already_registered"
   | "weak_password"
   | "email_not_confirmed"
+  | "rate_limited"
+  | "invalid_email"
+  | "signup_disabled"
   | "network"
   | "unknown";
 
@@ -48,25 +51,65 @@ function isNetworkError(error: unknown): boolean {
   return false;
 }
 
-function toAuthErrorCode(error: { code?: string; message?: string; name?: string; status?: number }): AuthErrorCode {
-  const code = error.code ?? "";
+type AuthErrorShape = { code?: string; message?: string; name?: string; status?: number };
 
+const authErrorCodes: Record<string, AuthErrorCode> = {
+  invalid_credentials: "invalid_credentials",
+  invalid_login_credentials: "invalid_credentials",
+  email_not_confirmed: "email_not_confirmed",
+  weak_password: "weak_password",
+  user_already_exists: "already_registered",
+  email_exists: "already_registered",
+  over_email_send_rate_limit: "rate_limited",
+  over_request_rate_limit: "rate_limited",
+  email_address_invalid: "invalid_email",
+  validation_failed: "invalid_email",
+  signup_disabled: "signup_disabled",
+  email_provider_disabled: "signup_disabled",
+};
+
+function toAuthErrorCode(error: AuthErrorShape): AuthErrorCode {
   if (error.name === "AuthRetryableFetchError" || error.status === 0) {
     return "network";
   }
-  if (code === "invalid_credentials" || code === "invalid_login_credentials") {
-    return "invalid_credentials";
-  }
-  if (code === "email_not_confirmed") {
-    return "email_not_confirmed";
-  }
-  if (code === "weak_password") {
-    return "weak_password";
-  }
-  if (code === "user_already_exists" || code === "email_exists") {
-    return "already_registered";
+
+  if (error.status === 429) {
+    return "rate_limited";
   }
 
+  const code = error.code ?? "";
+  if (code.length > 0) {
+    return authErrorCodes[code] ?? logUnknownAuthError(error);
+  }
+
+  const message = error.message ?? "";
+  if (/rate limit|too many requests|for security purposes/i.test(message)) {
+    return "rate_limited";
+  }
+  if (/signups? (not allowed|is disabled|are disabled)|logins are disabled/i.test(message)) {
+    return "signup_disabled";
+  }
+  if (/unable to validate email|invalid email|email address .*is invalid/i.test(message)) {
+    return "invalid_email";
+  }
+  if (/invalid login credentials/i.test(message)) {
+    return "invalid_credentials";
+  }
+  if (/email not confirmed/i.test(message)) {
+    return "email_not_confirmed";
+  }
+  if (/already (been )?registered/i.test(message)) {
+    return "already_registered";
+  }
+  if (/password should/i.test(message)) {
+    return "weak_password";
+  }
+
+  return logUnknownAuthError(error);
+}
+
+function logUnknownAuthError(error: AuthErrorShape): "unknown" {
+  console.error("[Kerno Auth]", { code: error.code, status: error.status, message: error.message });
   return "unknown";
 }
 
@@ -134,7 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         return { error: error ? toAuthErrorCode(error) : null };
       } catch (error) {
-        return { error: isNetworkError(error) ? "network" : "unknown" };
+        return { error: isNetworkError(error) ? "network" : toAuthErrorCode((error ?? {}) as AuthErrorShape) };
       }
     }
 
@@ -160,7 +203,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         return { error: null, needsConfirmation: !data.session };
       } catch (error) {
-        return { error: isNetworkError(error) ? "network" : "unknown", needsConfirmation: false };
+        return {
+          error: isNetworkError(error) ? "network" : toAuthErrorCode((error ?? {}) as AuthErrorShape),
+          needsConfirmation: false,
+        };
       }
     }
 
